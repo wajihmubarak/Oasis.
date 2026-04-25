@@ -3,114 +3,191 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Oasis Platform | Pro</title>
+    <title>Oasis | Ultimate Pro Edition</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
-        :root { --primary: #3a7bd5; --secondary: #00d2ff; --dark: #0f172a; --card-bg: rgba(30, 41, 59, 0.7); --text: #f8fafc; --success: #4ade80; --danger: #ef4444; --telegram: #0088cc; }
-        body { font-family: 'Cairo', sans-serif; background-color: var(--dark); color: var(--text); margin: 0; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+        :root {
+            --primary: #3a7bd5;
+            --secondary: #00d2ff;
+            --dark: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7); 
+            --nav-bg: rgba(17, 24, 39, 0.8); 
+            --text: #f8fafc;
+            --success: #4ade80;
+            --warning: #fbbf24;
+            --danger: #ef4444;
+            --telegram: #0088cc;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--dark);
+            background-image: radial-gradient(circle at top right, #1e293b, #0f172a);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- نظام التنبيهات --- */
         #notification-box { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 20000; width: 90%; max-width: 350px; }
-        .notify { padding: 15px; border-radius: 12px; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; box-shadow: 0 10px 15px rgba(0,0,0,0.3); backdrop-filter: blur(10px); border-right: 5px solid var(--secondary); animation: slideIn 0.3s forwards; }
-        @keyframes slideIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
-        .auth-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--dark); display: flex; align-items: center; justify-content: center; z-index: 10000; }
-        .auth-card { background: #1e293b; width: 85%; max-width: 320px; padding: 40px 25px; border-radius: 25px; text-align: center; }
-        .auth-input-styled { width: 100%; margin: 8px 0; padding: 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); background: #0f172a; color: white; outline: none; box-sizing: border-box; }
+        .notify { padding: 15px; border-radius: 12px; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; box-shadow: 0 10px 15px rgba(0,0,0,0.3); backdrop-filter: blur(10px); animation: slideDown 0.4s forwards; border-right: 5px solid var(--secondary); }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- الزر العائم للتواصل --- */
+        .floating-support {
+            position: fixed; bottom: 100px; left: 20px; width: 55px; height: 55px;
+            background-color: var(--telegram); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 1.8rem; box-shadow: 0 4px 15px rgba(0, 136, 204, 0.4);
+            z-index: 1000; cursor: pointer; text-decoration: none;
+            animation: pulse 2s infinite; display: none;
+        }
+        @keyframes pulse { 0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0, 136, 204, 0.7); } 70% { transform: scale(1.1); box-shadow: 0 0 0 10px rgba(0, 136, 204, 0); } 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0, 136, 204, 0); } }
+
+        /* --- شريط العملات المتحرك --- */
+        .ticker-wrap { width: 100%; overflow: hidden; background: rgba(0, 0, 0, 0.5); padding: 8px 0; white-space: nowrap; border-top: 1px solid rgba(255,255,255,0.1); margin-top: 15px; display: none; }
+        .ticker-move { display: inline-block; animation: ticker 30s linear infinite; }
+        .ticker-item { display: inline-block; padding: 0 20px; font-size: 0.8rem; font-weight: bold; }
+        @keyframes ticker { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+
+        /* --- شاشة الدخول (أنيقة وسمحة كما في الصورة) --- */
+        .auth-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: var(--dark); display: flex; align-items: center; justify-content: center; z-index: 10000; padding: 20px; flex-direction: column; }
+        .auth-card { background: #1e293b; width: 90%; max-width: 320px; padding: 40px 25px; border-radius: 25px; border: 1px solid rgba(255,255,255,0.05); text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+        .auth-logo { font-size: 3.2rem; font-weight: bold; color: var(--secondary); margin-bottom: 8px; }
+        .auth-welcome { font-size: 0.85rem; color: #94a3b8; margin-bottom: 25px; line-height: 1.6; }
+        .auth-form-container { width: 100%; max-width: 260px; margin: 0 auto; }
+        .auth-input-styled { width: 100% !important; margin: 8px 0 !important; padding: 12px 15px !important; border-radius: 12px !important; border: 1px solid rgba(255,255,255,0.1); background: rgba(15, 23, 42, 0.8); color: white; outline: none; }
+        .auth-btn-styled { width: 100% !important; padding: 13px !important; border-radius: 12px !important; margin-top: 15px !important; background: linear-gradient(90deg, var(--primary), var(--secondary)); color: white; border: none; font-weight: bold; cursor: pointer; }
+
+        /* --- النظام الداخلي --- */
         .main-content { flex: 1; padding: 20px; overflow-y: auto; padding-bottom: 100px; display: none; }
-        .page { display: none; } .page.active { display: block; }
+        .page { display: none; } .page.active { display: block; animation: fadeIn 0.4s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
         .card { background: var(--card-bg); padding: 20px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); margin-bottom: 15px; backdrop-filter: blur(15px); }
-        .btn { background: linear-gradient(90deg, var(--primary), var(--secondary)); color: white; border: none; padding: 15px; border-radius: 15px; width: 100%; font-weight: bold; cursor: pointer; margin-top: 10px; }
-        .bottom-nav { position: fixed; bottom: 0; width: 100%; background: rgba(17, 24, 39, 0.9); display: none; justify-content: space-around; height: 75px; backdrop-filter: blur(15px); border-top: 1px solid rgba(255,255,255,0.1); }
-        .nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; color: #94a3b8; flex: 1; font-size: 0.8rem; }
+        .btn { background: linear-gradient(90deg, var(--primary), var(--secondary)); color: white; border: none; padding: 16px; border-radius: 15px; width: 100%; font-weight: bold; cursor: pointer; transition: 0.3s; font-size: 1rem; }
+
+        .bottom-nav { position: fixed; bottom: 0; width: 100%; background: var(--nav-bg); display: none; justify-content: space-around; height: 80px; backdrop-filter: blur(20px); border-top: 1px solid rgba(255,255,255,0.1); z-index: 999; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; color: #94a3b8; flex: 1; cursor: pointer; }
         .nav-item.active { color: var(--secondary); }
-        .ticker-wrap { background: rgba(0,0,0,0.4); padding: 8px; overflow: hidden; white-space: nowrap; margin-top: 10px; border-radius: 10px; }
-        .ticker-move { display: inline-block; animation: ticker 20s linear infinite; }
-        @keyframes ticker { from { transform: translateX(100%); } to { transform: translateX(-100%); } }
+        .footer-credits { position: absolute; bottom: 20px; width: 100%; text-align: center; font-size: 0.75rem; color: #64748b; }
     </style>
 </head>
 <body>
 
     <div id="notification-box"></div>
+    <a href="https://t.me/suui_7" id="tg-btn" class="floating-support" target="_blank"><i class="fab fa-telegram-plane"></i></a>
 
     <div id="auth-screen" class="auth-overlay">
         <div class="auth-card">
-            <h1 style="color:var(--secondary); margin-bottom:5px;">Oasis</h1>
-            <p style="color:#94a3b8; font-size:0.85rem; margin-bottom:25px;">واحتك المالية الآمنة</p>
-            <div id="login-form">
-                <input type="email" id="l-email" class="auth-input-styled" placeholder="الإيميل">
-                <input type="password" id="l-pass" class="auth-input-styled" placeholder="كلمة المرور">
-                <button class="btn" onclick="handleLogin()">دخول</button>
-                <p style="font-size:0.8rem; margin-top:15px;">جديد هنا؟ <a href="#" onclick="toggleAuth(true)" style="color:var(--secondary)">سجل حسابك</a></p>
-            </div>
-            <div id="register-form" style="display:none;">
-                <input type="text" id="r-user" class="auth-input-styled" placeholder="الاسم الكامل">
-                <input type="email" id="r-email" class="auth-input-styled" placeholder="الإيميل">
-                <input type="password" id="r-pass" class="auth-input-styled" placeholder="كلمة المرور">
-                <button class="btn" onclick="handleRegister()">إنشاء حساب</button>
-                <p style="font-size:0.8rem; margin-top:15px;">لديك حساب؟ <a href="#" onclick="toggleAuth(false)" style="color:var(--secondary)">دخول</a></p>
+            <div class="auth-logo">Oasis</div>
+            <div class="auth-welcome">مرحباً بك في واحتك الاستثمارية.<br>نحن نوفر لك أفضل تجربة نمو مالي آمن.</div>
+            <div class="auth-form-container">
+                <div id="login-form">
+                    <input type="email" id="l-email" class="auth-input-styled" placeholder="البريد الإلكتروني">
+                    <input type="password" id="l-pass" class="auth-input-styled" placeholder="كلمة المرور">
+                    <button class="btn auth-btn-styled" onclick="handleLogin()">دخول</button>
+                    <p style="font-size: 0.8rem; margin-top: 20px; color: #94a3b8;">ليس لديك حساب؟ <a href="#" onclick="toggleAuth(true)" style="color: var(--secondary); text-decoration: none; font-weight: bold;">سجل الآن</a></p>
+                </div>
+                <div id="register-form" style="display: none;">
+                    <input type="text" id="r-user" class="auth-input-styled" placeholder="الاسم الكامل">
+                    <input type="email" id="r-email" class="auth-input-styled" placeholder="البريد الإلكتروني">
+                    <input type="password" id="r-pass" class="auth-input-styled" placeholder="كلمة المرور">
+                    <button class="btn auth-btn-styled" onclick="handleRegister()">إنشاء حساب</button>
+                    <p style="font-size: 0.8rem; margin-top: 20px; color: #94a3b8;">لديك حساب؟ <a href="#" onclick="toggleAuth(false)" style="color: var(--secondary); text-decoration: none; font-weight: bold;">دخول</a></p>
+                </div>
             </div>
         </div>
+        <div class="footer-credits">جميع الحقوق محفوظة @suui_7</div>
     </div>
 
     <div class="main-content" id="main-ui">
         <div id="home" class="page active">
-            <div class="card" style="text-align:center">
-                <h2>أهلاً بك في <span style="color:var(--secondary)">Oasis</span></h2>
-                <div class="ticker-wrap">
-                    <div class="ticker-move">
-                        <span style="color:var(--success)">BTC: $64,120 ▲</span> &nbsp;&nbsp; 
-                        <span style="color:var(--danger)">ETH: $3,120 ▼</span> &nbsp;&nbsp;
-                        <span style="color:var(--success)">BNB: $590 ▲</span>
-                    </div>
+            <div style="text-align: center; padding: 20px 0;">
+                <h1 style="margin-bottom: 5px;">واجهة <span style="color: var(--secondary);">Oasis</span></h1>
+                <p style="color: #94a3b8; font-size: 0.9rem;">نظام استثمار آمن عبر BEP20</p>
+            </div>
+            <div class="card" style="background: linear-gradient(135deg, rgba(58,123,213,0.2), rgba(0,210,255,0.2)); border: 1px solid var(--secondary);">
+                <h3>عن المنصة</h3>
+                <p style="font-size: 0.85rem; line-height: 1.6;">نحن نستخدم تقنيات التداول الآلي لنضمن لك عوائد يومية ثابتة. ابدأ رحلتك الآن.</p>
+            </div>
+            <div class="card">
+                <h3>إحصائيات المنصة</h3>
+                <div style="display: flex; justify-content: space-around; text-align: center;">
+                    <div><small style="color:#94a3b8">المستخدمين</small><div style="font-weight: bold;">+1.2k</div></div>
+                    <div><small style="color:#94a3b8">المدفوعات</small><div style="color:var(--success); font-weight: bold;">$45k+</div></div>
                 </div>
             </div>
-            <div class="card" style="height:250px; padding:5px;">
-                <iframe src="https://s.tradingview.com/widgetembed/?symbol=BINANCE%3ABTCUSDT&theme=dark" style="width:100%; height:100%; border:none;"></iframe>
+            <div style="text-align: center;"><h2>سوق التداول مباشر</h2></div>
+            <div class="ticker-wrap" id="ticker" style="display: block;">
+                <div class="ticker-move">
+                    <span class="ticker-item" style="color: var(--success);">BTC: $64,320 ▲</span>
+                    <span class="ticker-item" style="color: var(--danger);">ETH: $3,145 ▼</span>
+                    <span class="ticker-item" style="color: var(--success);">BNB: $580 ▲</span>
+                    <span class="ticker-item" style="color: var(--secondary);">USDT: $1.00</span>
+                </div>
+            </div>
+            <div class="card" style="height: 250px; padding: 5px; overflow: hidden; margin-top: 15px;">
+                <iframe src="https://s.tradingview.com/widgetembed/?symbol=BINANCE%3ABTCUSDT&theme=dark&locale=ar" style="width: 100%; height: 100%; border: none;"></iframe>
             </div>
         </div>
 
-        <div id="invest" class="page">
+        <div id="invest-page" class="page">
             <h1>خطط الاستثمار</h1>
-            <div class="card" style="border:1px solid var(--success)">
-                <h3>الخطة المجانية</h3>
-                <p>0.21$ يومياً / 10 أيام</p>
-                <button class="btn" onclick="sendNotify('success', 'سيتم التفعيل من الإدارة')">تفعيل مجاني</button>
+            <div class="card" style="border: 1px solid var(--success); background: rgba(74, 222, 128, 0.05);">
+                <span style="background: var(--success); color: #000; padding: 2px 8px; border-radius: 5px; font-size: 0.7rem; font-weight: bold;">مجانية</span>
+                <h3>تجربة الواحة</h3>
+                <p>الربح: 0.21$ يومياً | المدة: 10 أيام</p>
+                <button class="btn" style="background: var(--success); color: #000; margin-top: 10px;" onclick="sendNotify('success', 'سيتم التفعيل يدوياً من الأدمن')">تفعيل الآن</button>
             </div>
             <div class="card">
                 <h3>VIP 1</h3>
-                <p>ربح يومي 0.90$ / السعر 4$</p>
-                <button class="btn" onclick="sendNotify('danger', 'الرصيد غير كافٍ')">شراء $4.00</button>
+                <p>الربح: 0.90$ يومياً | 90 يوم</p>
+                <button class="btn" onclick="sendNotify('danger', 'الرصيد غير كافٍ')">$4.00 - شراء</button>
+            </div>
+            <div class="card" style="border: 1px solid var(--secondary);">
+                <h3>VIP 2</h3>
+                <p>الربح: 2.50$ يومياً | 90 يوم</p>
+                <button class="btn" onclick="sendNotify('danger', 'الرصيد غير كافٍ')">$10.00 - شراء</button>
             </div>
         </div>
 
         <div id="profile" class="page">
-            <h1>المحفظة</h1>
-            <div class="card" style="text-align:center; border:1px solid var(--secondary)">
-                <p style="color:#94a3b8">الرصيد الحالي</p>
-                <h1 id="balance-val" style="font-size:3rem; color:var(--secondary); margin:10px 0;">$0.00</h1>
-                <button class="btn" onclick="showPage('deposit-page')">إيداع رصيد</button>
+            <h1>الملف الشخصي</h1>
+            <div class="card" style="text-align: center; border: 1px solid var(--secondary); background: rgba(0,210,255,0.05);">
+                <p>إجمالي الرصيد</p>
+                <h2 id="balance-val" style="font-size: 2.8rem; margin: 5px 0; color: var(--secondary);">$0.00</h2>
+                <div style="display: flex; gap: 10px; margin-top: 15px;">
+                    <button class="btn" onclick="showPage('deposit-page')">إيداع</button>
+                    <button class="btn" style="background:#334155" onclick="sendNotify('danger', 'الرصيد غير كافٍ للسحب')">سحب</button>
+                </div>
             </div>
             <div class="card">
-                <label>عنوان محفظة السحب (BEP20)</label>
-                <input type="text" id="w-input" class="auth-input-styled" placeholder="0x...">
-                <button class="btn" style="background:#334155" onclick="updateWallet()">حفظ المحفظة</button>
+                <label>محفظة السحب الثابتة (BEP20)</label>
+                <input type="text" id="w-input" placeholder="0x..." value="">
+                <button class="btn" onclick="updateWallet()">تحديث البيانات</button>
             </div>
         </div>
 
         <div id="deposit-page" class="page">
-            <h2 onclick="showPage('profile')">← إيداع</h2>
+            <h1 onclick="showPage('profile')">← إيداع</h1>
             <div class="card">
-                <p>حول لعنوان USDT (BEP20):</p>
-                <div class="card" style="font-size:0.7rem; word-break:break-all; background:#0f172a;">0x71C7656EC7ab88b098defB751B7401B5f6d8976F</div>
-                <input type="text" id="tx-input" class="auth-input-styled" placeholder="أدخل رقم المعاملة TXID">
-                <button class="btn" onclick="sendDep()">تأكيد التحويل</button>
+                <p style="font-size: 0.8rem">حول لعنوان BEP20:</p>
+                <div class="card" id="c-addr" style="font-size:0.75rem; word-break:break-all; background: #0f172a; border: 1px dashed var(--secondary);">0x71C7656EC7ab88b098defB751B7401B5f6d8976F</div>
+                <button class="btn" onclick="copyAddr()">نسخ العنوان</button>
+                <input type="text" id="tx-input" placeholder="رقم المعاملة TXID">
+                <button class="btn" onclick="sendDep()">تأكيد الإيداع</button>
             </div>
         </div>
     </div>
 
     <div class="bottom-nav" id="nav-bar">
         <div class="nav-item active" onclick="navTo('home', this)"><i class="fas fa-home"></i><span>الرئيسية</span></div>
-        <div class="nav-item" onclick="navTo('invest', this)"><i class="fas fa-bolt"></i><span>استثمار</span></div>
-        <div class="nav-item" onclick="navTo('profile', this)"><i class="fas fa-wallet"></i><span>حسابي</span></div>
+        <div class="nav-item" onclick="navTo('invest-page', this)"><i class="fas fa-bolt"></i><span>استثمار</span></div>
+        <div class="nav-item" onclick="navTo('profile', this)"><i class="fas fa-wallet"></i><span>محفظتي</span></div>
     </div>
 
     <script>
@@ -119,16 +196,16 @@
             document.getElementById('auth-screen').style.display = 'none';
             document.getElementById('main-ui').style.display = 'block';
             document.getElementById('nav-bar').style.display = 'flex';
+            document.getElementById('tg-btn').style.display = 'flex';
+            document.getElementById('ticker').style.display = 'block';
             document.getElementById('balance-val').innerText = '$' + parseFloat(data.balance).toFixed(2);
             document.getElementById('w-input').value = data.wallet || '';
         }
 
-        // فحص الدخول عند تحميل الصفحة (Stay Logged In)
+        // فحص الدخول التلقائي عند التحميل
         window.onload = function() {
             const savedUser = localStorage.getItem('oasis_session');
-            if (savedUser) {
-                setupUI(JSON.parse(savedUser));
-            }
+            if (savedUser) { setupUI(JSON.parse(savedUser)); }
         };
 
         async function handleLogin() {
@@ -137,10 +214,10 @@
             const res = await fetch('/api/login', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({email, password}) });
             const data = await res.json();
             if(data.success) {
-                localStorage.setItem('oasis_session', JSON.stringify(data)); // حفظ الجلسة
+                localStorage.setItem('oasis_session', JSON.stringify(data));
                 setupUI(data);
-                sendNotify('success', 'تم تسجيل الدخول');
-            } else { sendNotify('danger', 'بيانات خاطئة'); }
+                sendNotify('success', 'أهلاً بك مجدداً');
+            } else { sendNotify('danger', 'خطأ في بيانات الدخول'); }
         }
 
         async function handleRegister() {
@@ -149,7 +226,14 @@
             const password = document.getElementById('r-pass').value;
             const res = await fetch('/api/register', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({username, email, password}) });
             const data = await res.json();
-            if(data.success) { sendNotify('success', 'تم التسجيل بنجاح!'); toggleAuth(false); } else { sendNotify('danger', data.message); }
+            if(data.success) { sendNotify('success', 'تم التسجيل! سجل دخولك الآن'); toggleAuth(false); } else { sendNotify('danger', data.message); }
+        }
+
+        async function sendDep() {
+            const txid = document.getElementById('tx-input').value;
+            if(!txid) return sendNotify('warning', 'يرجى إدخال TXID');
+            const res = await fetch('/api/deposit', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({txid}) });
+            if((await res.json()).success) { sendNotify('success', 'تم إرسال الطلب للمراجعة'); showPage('profile'); }
         }
 
         async function updateWallet() {
@@ -158,41 +242,14 @@
             const sessionData = JSON.parse(localStorage.getItem('oasis_session'));
             sessionData.wallet = wallet;
             localStorage.setItem('oasis_session', JSON.stringify(sessionData));
-            sendNotify('success', 'تم حفظ المحفظة');
+            sendNotify('success', 'تم حفظ عنوان المحفظة');
         }
 
-        async function sendDep() {
-            const txid = document.getElementById('tx-input').value;
-            if(!txid) return sendNotify('warning', 'أدخل رقم المعاملة');
-            await fetch('/api/deposit', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({txid}) });
-            sendNotify('success', 'تم الإرسال للمراجعة');
-            showPage('profile');
-        }
-
-        function sendNotify(type, msg) {
-            const box = document.getElementById('notification-box');
-            const n = document.createElement('div');
-            n.className = 'notify';
-            n.innerHTML = `<i class="fas fa-info-circle"></i> ${msg}`;
-            box.appendChild(n);
-            setTimeout(() => n.remove(), 3000);
-        }
-
-        function toggleAuth(isR) {
-            document.getElementById('login-form').style.display = isR?'none':'block';
-            document.getElementById('register-form').style.display = isR?'block':'none';
-        }
-
-        function navTo(id, el) {
-            showPage(id);
-            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
-            el.classList.add('active');
-        }
-
-        function showPage(id) {
-            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-            document.getElementById(id).classList.add('active');
-        }
+        function toggleAuth(isR) { document.getElementById('login-form').style.display = isR?'none':'block'; document.getElementById('register-form').style.display = isR?'block':'none'; }
+        function sendNotify(t, m) { const b = document.getElementById('notification-box'); const n = document.createElement('div'); n.className = 'notify'; n.innerHTML = m; b.appendChild(n); setTimeout(()=>n.remove(), 3000); }
+        function navTo(id, el) { showPage(id); document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active')); el.classList.add('active'); }
+        function showPage(id) { document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+        function copyAddr() { navigator.clipboard.writeText("0x71C7656EC7ab88b098defB751B7401B5f6d8976F"); sendNotify('success', 'تم نسخ العنوان بنجاح'); }
     </script>
 </body>
 </html>
